@@ -1,0 +1,12 @@
+$ terraform version
+Terraform v1.17.3
+on linux_amd64
++ provider registry.terraform.io/hashicorp/aws v6.75.0
+
+$ terraform fmt -recursive
+modules/compute/instances.tf
+modules/database/variables.tf
+variables.tf
+exit 0
+$ terraform fmt -check -recursive
+exit 0

@@ -1,0 +1,57 @@
+# Terraform working data and local caches
+.terraform/
+.terraform.d/
+.terraform-plugin-cache/
+plugin-cache/
+*.tfstate*
+.terraform.tfstate.lock.info
+crash*.log
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+!*.tfvars.json.example
+!*.example.tfvars
+!*.example.tfvars.json
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+!.terraform.lock.hcl
+
+# Store all raw plans and unreviewed evidence here
+evidence/*
+!evidence/.gitkeep
+plans/
+tfplan*
+*.tfplan*
+*.plan
+*.plan.*
+*.out
+*.log
+
+# Local credentials and secrets
+.aws/
+.env*
+credentials
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+*.secret
+
+# Generated bundles
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Local project governance, development notes and agent configuration
+/AGENTS.md
+/PROJECT_SPEC.md
+/PROGRESS.md
+/.local-notes/
+/.agents/
+/.codex/

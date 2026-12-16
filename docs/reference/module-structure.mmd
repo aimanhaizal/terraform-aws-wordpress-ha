@@ -1,0 +1,41 @@
+flowchart TB
+  subgraph Root["Root module · 4 additions · local state · AWS provider"]
+    Inputs["Root variables and module calls"]
+    Auth["Shared authentication secret<br/>Ephemeral seed and write-only version"]
+    Grants["Two inline EC2 role policies<br/>One exact secret ARN each"]
+  end
+  Network["network · 48<br/>VPC, subnet tiers, routes and ACLs"]
+  Security["security · 15<br/>Groups, rules, EC2 role and profile"]
+  Database["database · 4<br/>RDS MySQL and application secret"]
+  Storage["storage · 5<br/>EFS, targets, access point and policy"]
+  CDN["cdn · 1<br/>CloudFront distribution"]
+  Compute["compute · 10<br/>ALB, template, ASG, policies and alarms"]
+  Inputs -->|AZs and subnet CIDRs| Network
+  Inputs -->|database settings| Database
+  Inputs -->|origin_hostname and origin_token| CDN
+  Inputs -->|certificate, token, region, instance type and activation| Compute
+  Network -->|vpc_id| Security
+  Network -->|database_subnet_ids| Database
+  Network -->|application_subnet_ids| Storage
+  Security -->|RDS group ID| Database
+  Security -->|EFS group ID and role_arn| Storage
+  Security -->|role_name| Grants
+  Database -->|application_secret_arn| Grants
+  Auth -->|authentication secret ARN| Grants
+  Network -->|VPC, public and application subnet IDs| Compute
+  Security -->|ALB and EC2 group IDs, instance_profile_name| Compute
+  Database -->|endpoint, schema and application secret ARN| Compute
+  Storage -->|efs_id and access_point_id| Compute
+  CDN -->|domain to site_domain| Compute
+  Auth -->|auth_secret_arn| Compute
+  Grants -.->|Both policies ready| Compute
+  Auth -.->|Secret version ready| Compute
+  classDef infra fill:#e0f2fe,stroke:#0369a1,color:#082f49
+  classDef service fill:#dcfce7,stroke:#15803d,color:#14532d
+  classDef rootNode fill:#fef3c7,stroke:#b45309,color:#451a03
+  class Network,Security,Storage,Database infra
+  class CDN,Compute service
+  class Inputs,Auth,Grants rootNode
+  %% Solid arrows carry configuration toward consumers. Dotted arrows show additional ordering.
+  %% Compute also explicitly waits for the complete network, security, database and storage modules.
+  %% The four root additions are two inline policies, one secret and one version.

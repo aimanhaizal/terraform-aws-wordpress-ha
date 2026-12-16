@@ -1,0 +1,104 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+install -d -m 0755 /opt/school
+cd /opt/school
+cat >common.php <<'PHP'
+${common}
+PHP
+cat >wp-config.php <<'PHP'
+${config}
+PHP
+cat >ready.php <<'PHP'
+${ready}
+PHP
+cat >entry.sh <<'ENTRY'
+${entry}
+ENTRY
+chmod 644 *.php
+cat >seed.sh <<'SEED'
+${seed}
+SEED
+chmod 755 entry.sh seed.sh
+
+cat >start <<'START'
+#!/bin/bash
+set -euo pipefail
+umask 077
+cd /opt/school
+image=wordpress:7.2.0-php8.4-apache
+shared=/mnt/wp-content
+private=/run/school
+install -d -m 0750 -o root -g 33 "$private"
+mkdir -p "$shared"
+if ! mountpoint -q "$shared"; then
+  timeout 120 mount -t efs -o tls,iam,accesspoint=${access_point},noresvport ${filesystem}:/ "$shared"
+fi
+findmnt -rn -M "$shared" -t nfs4 >/dev/null
+docker image inspect "$image" >/dev/null 2>&1 || timeout 300 docker pull "$image"
+curl -fsS --proto '=https' --retry 3 --max-time 30 \
+  https://truststore.pki.rds.amazonaws.com/${region}/${region}-bundle.pem -o "$private/ca.pem"
+for pair in 'db=${db_secret}' 'seed=${auth_secret}'; do
+  dest="$private/$${pair%%=*}"
+  aws --region "${region}" secretsmanager get-secret-value --secret-id "$${pair#*=}" \
+    --query SecretString --output text --no-cli-pager >"$dest.tmp"
+  test -s "$dest.tmp"
+  mv "$dest.tmp" "$dest"
+done
+chgrp 33 "$private"/{db,seed,ca.pem}
+chmod 0440 "$private"/{db,seed,ca.pem}
+
+# NFSv4 carries the exclusive file lock across hosts. Only publish a complete seed.
+(
+  flock -w 120 9
+  findmnt -rn -M "$shared" -t nfs4 >/dev/null
+  if [[ ! -f "$shared/.school-ready" ]] || ! grep -qx ready "$shared/.school-ready"; then
+    docker run --rm --user 33:33 --entrypoint /seed.sh \
+      --mount "type=bind,src=$shared,dst=/seed" \
+      --mount type=bind,src=/opt/school/seed.sh,dst=/seed.sh,readonly \
+      "$image" /usr/src/wordpress/wp-content /seed
+  fi
+) 9>>"$shared/.school-lock"
+
+findmnt -rn -M "$shared" -t nfs4 >/dev/null
+exec docker run --rm --name school --publish 80:80 \
+  --mount "type=bind,src=$shared,dst=/var/www/html/wp-content" \
+  --mount "type=bind,src=$private,dst=/run/school,readonly" \
+  --mount type=bind,src=/opt/school,dst=/opt/school,readonly \
+  -e DB_HOST='${db_host}' -e DB_NAME='${db_name}' -e SITE_DOMAIN='${domain}' \
+  --entrypoint /opt/school/entry.sh "$image"
+START
+chmod 700 start
+cat >/etc/systemd/system/school.service <<'UNIT'
+[Unit]
+Description=School WordPress
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+ExecStart=/opt/school/start
+ExecStop=-/usr/bin/docker stop -t 15 school
+Restart=always
+RestartSec=30
+TimeoutStopSec=45
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+umask 022
+for attempt in 1 2 3 4 5; do
+  if dnf -y --setopt=sslverify=true install docker amazon-efs-utils amazon-ssm-agent awscli-2; then
+    for tool in aws mount.efs docker curl findmnt flock timeout; do
+      command -v "$tool" >/dev/null || exit 1
+    done
+    systemctl daemon-reload
+    systemctl enable --now docker amazon-ssm-agent
+    systemctl enable --now school
+    exit 0
+  fi
+  sleep 20
+done
+exit 1

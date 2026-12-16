@@ -1,0 +1,20 @@
+availability_zones = ["ap-southeast-1a","ap-southeast-1b"]
+subnet_cidrs = {
+ public = ["10.0.0.0/24","10.0.1.0/24"]
+ application = ["10.0.10.0/24","10.0.11.0/24"]
+ database = ["10.0.20.0/24","10.0.21.0/24"]
+}
+database = {
+ engine_version = "8.4"
+ instance_class = "db.t4g.micro"
+ allocated_storage = 20
+ name = "wordpress"
+}
+
+# Illustrative placeholders only. Replace with owned DNS and an issued certificate.
+origin_hostname = "origin.example.org"
+certificate_arn = "arn:aws:acm:ap-southeast-1:123456789012:certificate/11111111-1111-1111-1111-111111111111"
+# Supply origin_token through a protected input, never in this file.
+instance_type = "t3.micro"
+# Full assessment plan. For initial deployment stage with false first.
+application_enabled = true

@@ -1,0 +1,23 @@
+$ terraform test -no-color
+tests/wp2.tftest.hcl... in progress
+  run "integrated"... pass
+  run "network"... pass
+  run "reject_overlap"... pass
+  run "security"... pass
+  run "database"... pass
+  run "storage"... pass
+tests/wp2.tftest.hcl... tearing down
+tests/wp2.tftest.hcl... pass
+tests/wp3.tftest.hcl... in progress
+  run "compute"... pass
+  run "cdn"... pass
+  run "integrated"... pass
+  run "staged"... pass
+  run "reject_origin_wildcard"... pass
+  run "reject_aws_origin"... pass
+  run "reject_invalid_certificate"... pass
+tests/wp3.tftest.hcl... tearing down
+tests/wp3.tftest.hcl... pass
+
+Success! 13 passed, 0 failed.
+exit 0

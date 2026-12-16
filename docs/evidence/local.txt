@@ -1,0 +1,15 @@
+PASS reviewed test file inventory
+PASS tests/wp2.tftest.hcl: mocked AWS, 6 explicit plans
+PASS tests/wp3.tftest.hcl: mocked AWS, 7 explicit plans
+PASS Terraform templatefile with synthetic inputs, 4008 gzip bytes
+PASS bash -n bootstrap
+PASS bash -n START
+PASS bash -n ENTRY
+PASS bash -n SEED
+PASS runtime secret references, shell escaping and no tracing directives
+PASS EFS mount options and repeated mount guards present
+PASS seed conflict fails closed and preserves existing content
+PASS local retry completes partial tree and preserves unrelated content
+PASS repeat local publication
+PENDING PHP lint: no php or php8.4 CLI on PATH
+PASS Git exclusion probes for state, plans, variables, credentials, raw evidence and providers
