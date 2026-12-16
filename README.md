@@ -4,6 +4,18 @@ A modular Terraform design for running WordPress across two Availability Zones i
 
 **Planned and validated, never deployed.** Terraform validation and all 13 mocked tests passed. A real AWS provider plan for Singapore proposed **87 additions, 0 changes and 0 destructions**. Availability, failover and application behaviour remain untested.
 
+## Technology stack
+
+| Category | Technologies |
+|---|---|
+| Infrastructure as Code | Terraform |
+| Cloud platform | AWS |
+| Networking and edge | VPC, Application Load Balancer, CloudFront, Route Tables, Network ACLs |
+| Compute and scaling | EC2, Auto Scaling, CloudWatch |
+| Database and storage | RDS for MySQL, EFS |
+| Identity and security | IAM, Security Groups, Systems Manager, Secrets Manager, ACM |
+| Application runtime | WordPress, Docker, PHP |
+
 ## Architecture
 
 ```mermaid
